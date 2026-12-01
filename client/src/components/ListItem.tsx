@@ -27,10 +27,10 @@ export const ListItem = (props: LiteeItemProp) => {
             />
             <label htmlFor={checkboxId}>{label}</label>
             <div className={styles.actions}>
-                <Button aria-label="Delete item">
+                <Button aria-label="Delete item" onClick={() => onItemDelete()}>
                     <TrashIcon />
                 </Button>
-                <Button aria-label="Edit item" onClick={() => onItemDelete()}>
+                <Button aria-label="Edit item">
                     <Pencil1Icon />
                 </Button>
             </div>
