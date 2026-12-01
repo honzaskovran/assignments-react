@@ -27,7 +27,16 @@ export const getItems = () => request<Item[]>("/items");
 
 export const itemsQueryKey = ["items"] as const;
 
-export const useItems = () => useQuery({ queryKey: itemsQueryKey, queryFn: getItems });
+/** Todo items first, then by creation date, newest first. */
+const compareItems = (a: Item, b: Item) => Number(a.isDone) - Number(b.isDone) || b.createdAt - a.createdAt;
+
+const sortItems = (items: Item[]) => items.toSorted(compareItems);
+
+/**
+ * Loads the items, sorted for display. The cache keeps the server order; sorting happens in `select`,
+ * so optimistic updates work on the raw list and the sort reruns only when the data changes.
+ */
+export const useItems = () => useQuery({ queryKey: itemsQueryKey, queryFn: getItems, select: sortItems });
 
 /** Prefix of all item mutation keys, used to look up their state (e.g. the latest error). */
 export const itemMutationsKey = ["items"] as const;
