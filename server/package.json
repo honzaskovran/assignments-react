@@ -2,11 +2,17 @@
     "name": "@datamole/react-assignment-server",
     "private": true,
     "version": "1.0.0",
+    "type": "module",
     "scripts": {
-        "start": "node server.js",
-        "dev": "node --watch server.js"
+        "start": "node server.ts",
+        "dev": "node --watch server.ts"
     },
     "dependencies": {
         "json-server": "^0.17.4"
+    },
+    "devDependencies": {
+        "@types/json-server": "^0.14.8",
+        "@types/node": "^22.20.7",
+        "typescript": "^5.8.3"
     }
 }
