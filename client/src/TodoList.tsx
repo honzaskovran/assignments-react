@@ -1,4 +1,4 @@
-import { ReloadIcon } from "@radix-ui/react-icons";
+import { ReloadIcon, ResetIcon } from "@radix-ui/react-icons";
 import { useMutationState } from "@tanstack/react-query";
 import styles from "./TodoList.module.css";
 
@@ -6,9 +6,6 @@ import { isUnsavedItem, itemMutationsKey, useEditItemLabel, useItems, useToggleI
 import { Button } from "./components/Button";
 import { List } from "./components/List";
 import { ListItem } from "./components/ListItem";
-
-// Deleting items is wired up in F6.
-const noop = () => {};
 
 /** Error message of the most recent item change, or null if it didn't fail. */
 const useLatestItemChangeError = () => {
@@ -31,12 +28,23 @@ const useLatestItemChangeError = () => {
             return `Couldn't update “${(latest.variables as { item: Item }).item.label}”.`;
         case "editLabel":
             return `Couldn't rename “${(latest.variables as { item: Item }).item.label}”.`;
+        case "delete":
+            return `Couldn't delete “${(latest.variables as Item).label}”.`;
         default:
             return "Couldn't save the change.";
     }
 };
 
-export const TodoList = () => {
+type TodoListProps = {
+    /** Item deleted moments ago that can still be restored; it is hidden from the list meanwhile. */
+    deletedItem: Item | null;
+    onItemDelete: (item: Item) => void;
+    onUndoDelete: () => void;
+};
+
+export const TodoList = (props: TodoListProps) => {
+    const { deletedItem, onItemDelete, onUndoDelete } = props;
+
     const { data: items, isPending, isError, refetch } = useItems();
     const itemChangeError = useLatestItemChangeError();
     const toggleItemDone = useToggleItemDone();
@@ -56,6 +64,12 @@ export const TodoList = () => {
         }
     };
 
+    const handleDelete = (item: Item) => {
+        if (!isUnsavedItem(item)) {
+            onItemDelete(item);
+        }
+    };
+
     if (isPending) {
         return <p className={styles.status}>Loading…</p>;
     }
@@ -71,25 +85,35 @@ export const TodoList = () => {
         );
     }
 
+    const visibleItems = items.filter((item) => item.id !== deletedItem?.id);
+
     return (
         <div className={styles.content}>
+            {deletedItem && (
+                <p className={styles.notice} role="status">
+                    Deleted “{deletedItem.label}”.
+                    <Button aria-label="Undo delete" onClick={onUndoDelete}>
+                        <ResetIcon />
+                    </Button>
+                </p>
+            )}
             {itemChangeError && (
                 <p className={styles.error} role="alert">
                     {itemChangeError}
                 </p>
             )}
-            {items.length === 0 ? (
+            {visibleItems.length === 0 ? (
                 <p className={styles.status}>No items yet.</p>
             ) : (
                 <List>
-                    {items.map((item) => (
+                    {visibleItems.map((item) => (
                         <ListItem
                             key={item.id}
                             label={item.label}
                             isDone={item.isDone}
                             onItemLabelEdit={(label) => handleLabelEdit(item, label)}
                             onItemDoneToggle={(isDone) => handleDoneToggle(item, isDone)}
-                            onItemDelete={noop}
+                            onItemDelete={() => handleDelete(item)}
                         />
                     ))}
                 </List>

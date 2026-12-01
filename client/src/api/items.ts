@@ -124,3 +124,33 @@ export const useEditItemLabel = () => {
         onSettled: () => queryClient.invalidateQueries({ queryKey: itemsQueryKey }),
     });
 };
+
+export const deleteItem = (id: number) => request<unknown>(`/items/${id}`, { method: "DELETE" });
+
+/** Deletes an item optimistically; on failure it is put back at its original position. */
+export const useDeleteItem = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: [...itemMutationsKey, "delete"],
+        scope: itemMutationsScope,
+        // The whole item is passed, so a failure can restore and name it.
+        mutationFn: (item: Item) => deleteItem(item.id),
+        onMutate: async (item) => {
+            await queryClient.cancelQueries({ queryKey: itemsQueryKey });
+            const index = queryClient.getQueryData<Item[]>(itemsQueryKey)?.findIndex(({ id }) => id === item.id) ?? -1;
+            queryClient.setQueryData<Item[]>(itemsQueryKey, (items) => items?.filter(({ id }) => id !== item.id));
+            return { index };
+        },
+        onError: (_error, item, context) => {
+            queryClient.setQueryData<Item[]>(itemsQueryKey, (items) => {
+                if (!items || items.some(({ id }) => id === item.id)) {
+                    return items;
+                }
+                const restored = [...items];
+                restored.splice(context && context.index >= 0 ? context.index : restored.length, 0, item);
+                return restored;
+            });
+        },
+        onSettled: () => queryClient.invalidateQueries({ queryKey: itemsQueryKey }),
+    });
+};

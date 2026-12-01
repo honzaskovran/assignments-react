@@ -23,3 +23,14 @@
     color: var(--red-11);
     font-size: 0.875rem;
 }
+
+.notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin: 0;
+
+    color: var(--olive-11);
+    font-size: 0.875rem;
+}
