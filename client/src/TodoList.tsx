@@ -2,12 +2,12 @@ import { ReloadIcon } from "@radix-ui/react-icons";
 import { useMutationState } from "@tanstack/react-query";
 import styles from "./TodoList.module.css";
 
-import { isUnsavedItem, itemMutationsKey, useItems, useToggleItemDone, type Item } from "./api/items";
+import { isUnsavedItem, itemMutationsKey, useEditItemLabel, useItems, useToggleItemDone, type Item } from "./api/items";
 import { Button } from "./components/Button";
 import { List } from "./components/List";
 import { ListItem } from "./components/ListItem";
 
-// Item actions are wired up in F4 (edit) and F6 (delete).
+// Deleting items is wired up in F6.
 const noop = () => {};
 
 /** Error message of the most recent item change, or null if it didn't fail. */
@@ -29,6 +29,8 @@ const useLatestItemChangeError = () => {
             return `Couldn't add “${latest.variables as string}”.`;
         case "toggleDone":
             return `Couldn't update “${(latest.variables as { item: Item }).item.label}”.`;
+        case "editLabel":
+            return `Couldn't rename “${(latest.variables as { item: Item }).item.label}”.`;
         default:
             return "Couldn't save the change.";
     }
@@ -38,11 +40,19 @@ export const TodoList = () => {
     const { data: items, isPending, isError, refetch } = useItems();
     const itemChangeError = useLatestItemChangeError();
     const toggleItemDone = useToggleItemDone();
+    const editItemLabel = useEditItemLabel();
 
     const handleDoneToggle = (item: Item, isDone: boolean) => {
         // An item that is still being added has no server id yet; it can be toggled once it's saved.
         if (!isUnsavedItem(item)) {
             toggleItemDone.mutate({ item, isDone });
+        }
+    };
+
+    const handleLabelEdit = (item: Item, label: string) => {
+        // Skip unchanged labels, and items still being added (see handleDoneToggle).
+        if (label !== item.label && !isUnsavedItem(item)) {
+            editItemLabel.mutate({ item, label });
         }
     };
 
@@ -77,7 +87,7 @@ export const TodoList = () => {
                             key={item.id}
                             label={item.label}
                             isDone={item.isDone}
-                            onItemLabelEdit={noop}
+                            onItemLabelEdit={(label) => handleLabelEdit(item, label)}
                             onItemDoneToggle={(isDone) => handleDoneToggle(item, isDone)}
                             onItemDelete={noop}
                         />

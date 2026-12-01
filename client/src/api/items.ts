@@ -99,3 +99,28 @@ export const useToggleItemDone = () => {
         onSettled: () => queryClient.invalidateQueries({ queryKey: itemsQueryKey }),
     });
 };
+
+export const updateItemLabel = (id: number, label: string) =>
+    request<Item>(`/items/${id}`, withJsonBody("PATCH", { label }));
+
+const setItemLabel = (items: Item[] | undefined, id: number, label: string) =>
+    items?.map((item) => (item.id === id ? { ...item, label } : item));
+
+/** Renames an item optimistically; on failure only that item gets its previous label back. */
+export const useEditItemLabel = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: [...itemMutationsKey, "editLabel"],
+        scope: itemMutationsScope,
+        // The whole item is passed, so a failure can restore and name its previous label.
+        mutationFn: ({ item, label }: { item: Item; label: string }) => updateItemLabel(item.id, label),
+        onMutate: async ({ item, label }) => {
+            await queryClient.cancelQueries({ queryKey: itemsQueryKey });
+            queryClient.setQueryData<Item[]>(itemsQueryKey, (items) => setItemLabel(items, item.id, label));
+        },
+        onError: (_error, { item }) => {
+            queryClient.setQueryData<Item[]>(itemsQueryKey, (items) => setItemLabel(items, item.id, item.label));
+        },
+        onSettled: () => queryClient.invalidateQueries({ queryKey: itemsQueryKey }),
+    });
+};
