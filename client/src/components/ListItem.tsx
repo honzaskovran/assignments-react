@@ -2,6 +2,7 @@ import { Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
 import React from "react";
 import styles from "./ListItem.module.css";
 
+import { Button } from "./Button";
 import { Checkbox } from "./Checkbox";
 
 export type LiteeItemProp = {
@@ -20,12 +21,12 @@ export const ListItem = (props: LiteeItemProp) => {
             <Checkbox checked={isDone} onCheckedChange={onItemDoneToggle} />
             <label>{label}</label>
             <div className={styles.actions}>
-                <button>
+                <Button aria-label="Delete item">
                     <TrashIcon />
-                </button>
-                <button onClick={() => onItemDelete()}>
+                </Button>
+                <Button aria-label="Edit item" onClick={() => onItemDelete()}>
                     <Pencil1Icon />
-                </button>
+                </Button>
             </div>
         </div>
     );
