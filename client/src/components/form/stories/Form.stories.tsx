@@ -19,3 +19,9 @@ export const Default: Story = {
         initialValue: "",
     },
 };
+
+export const WithValue: Story = {
+    args: {
+        initialValue: "Buy milk",
+    },
+};
