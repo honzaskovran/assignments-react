@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
 
 export type Item = {
     id: number;
@@ -37,6 +38,25 @@ const sortItems = (items: Item[]) => items.toSorted(compareItems);
  * so optimistic updates work on the raw list and the sort reruns only when the data changes.
  */
 export const useItems = () => useQuery({ queryKey: itemsQueryKey, queryFn: getItems, select: sortItems });
+
+const countItems = (items: Item[]) => {
+    const doneItems = items.filter((item) => item.isDone).length;
+    return { todoItems: items.length - doneItems, doneItems };
+};
+
+/**
+ * Numbers of todo and done items, from the same cached query as `useItems`.
+ * `hiddenItemId` leaves out an item that is hidden from the list, e.g. one waiting to be deleted.
+ */
+export const useItemCounts = (hiddenItemId?: number) =>
+    useQuery({
+        queryKey: itemsQueryKey,
+        queryFn: getItems,
+        select: useCallback(
+            (items: Item[]) => countItems(items.filter((item) => item.id !== hiddenItemId)),
+            [hiddenItemId]
+        ),
+    });
 
 /** Prefix of all item mutation keys, used to look up their state (e.g. the latest error). */
 export const itemMutationsKey = ["items"] as const;

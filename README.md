@@ -79,7 +79,7 @@ _Fix all other bugs and visual imperfections you find._
     - Sort the list of the todo items:
         - "todo" items (not "done") should be displayed first,
         - after that, items should be sorted by their creation date, descending.
-- [ ] **F8**: Count the todo items
+- [x] **F8**: Count the todo items
     - Show a number of the "todo"/"done" items in the `Footer`.
 - [x] **F9**: `Button` component
     - Create a `Button` component and use it instead of HTML `button` elements.
