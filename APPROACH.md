@@ -36,4 +36,4 @@ Planned order based on dependencies and risk:
 
 ## Notes & Tradeoffs
 
-<!-- Notes will be added here as we go -->
+- **Button content alignment is deferred to F9.** Icons inside the native `<button>` elements (`Header`, `ListItem`) are not centered. We deliberately don't patch each button while working on other tasks — F9 introduces a shared `Button` component that replaces all of them and centers its content in one place.
