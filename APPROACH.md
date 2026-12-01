@@ -33,6 +33,7 @@ Planned order based on dependencies and risk:
 ## Key Decisions
 
 - **Server migrated to TypeScript.** The assignment is a React / TypeScript one, and a JavaScript server next to a TypeScript client would be an inconsistency. The switch is cheap: Node 22 runs `.ts` files directly via type stripping, so there is no build step, and the server gets the same `pnpm check` tooling (typecheck, lint, format) as the client.
+- **TanStack Query for server state.** Loading items (F2) and the four mutations (F3–F6) need loading/error handling and keeping the list in sync with the server after each change. TanStack Query provides this out of the box: queries cache and retry, mutations invalidate the item list. A hand-written `useEffect`/`useState` hook would re-implement the same logic for every operation. The client calls relative `/api/*` URLs, forwarded to json-server by a Vite dev proxy.
 
 ## Notes & Tradeoffs
 
