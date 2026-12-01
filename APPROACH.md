@@ -32,7 +32,7 @@ Planned order based on dependencies and risk:
 
 ## Key Decisions
 
-<!-- Decisions will be added here as we make them -->
+- **Server migrated to TypeScript.** The assignment is a React / TypeScript one, and a JavaScript server next to a TypeScript client would be an inconsistency. The switch is cheap: Node 22 runs `.ts` files directly via type stripping, so there is no build step, and the server gets the same `pnpm check` tooling (typecheck, lint, format) as the client.
 
 ## Notes & Tradeoffs
 
