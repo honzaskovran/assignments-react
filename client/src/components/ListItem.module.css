@@ -1,8 +1,23 @@
 .item {
     display: flex;
     align-items: center;
+    gap: 15px;
 }
 
-.label {
-    margin-left: 15px;
+.actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+@media (hover: hover) {
+    .actions {
+        opacity: 0;
+    }
+
+    .item:hover .actions,
+    .item:focus-within .actions {
+        opacity: 1;
+    }
 }

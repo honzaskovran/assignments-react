@@ -1,6 +1,6 @@
 .layout {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
 
     width: 100%;
     max-width: 600px;

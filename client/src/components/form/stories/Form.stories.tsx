@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from "@storybook/react";
+import { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Form } from "../Form";
 
@@ -17,5 +17,11 @@ type Story = StoryObj<typeof Form>;
 export const Default: Story = {
     args: {
         initialValue: "",
+    },
+};
+
+export const WithValue: Story = {
+    args: {
+        initialValue: "Buy milk",
     },
 };

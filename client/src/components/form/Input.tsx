@@ -16,6 +16,8 @@ export const Input = (props: InputProps) => {
                 const value = e.currentTarget.value;
                 onValueChange(value);
             }}
+            // The input is only rendered when the user opens a Form, so focus it right away.
+            autoFocus
         />
     );
 };
