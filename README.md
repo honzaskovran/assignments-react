@@ -56,7 +56,7 @@ _Fix all other bugs and visual imperfections you find._
 
 #### Features
 
-- [ ] **F1**: Default values in `Footer`
+- [x] **F1**: Default values in `Footer`
     - Modify the counters in `Footer` to show 0 when no value(s) are passed.
 - [ ] **F2**: Load todo items
     - After opening the application, todo items should be loaded from the server
