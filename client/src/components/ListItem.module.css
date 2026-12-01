@@ -10,3 +10,14 @@
     flex-shrink: 0;
     margin-left: auto;
 }
+
+@media (hover: hover) {
+    .actions {
+        opacity: 0;
+    }
+
+    .item:hover .actions,
+    .item:focus-within .actions {
+        opacity: 1;
+    }
+}
