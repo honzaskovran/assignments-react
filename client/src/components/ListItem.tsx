@@ -18,7 +18,7 @@ export const ListItem = (props: LiteeItemProp) => {
     return (
         <div className={styles.item}>
             <Checkbox checked={isDone} onCheckedChange={onItemDoneToggle} />
-            <label className={styles.label}>{label}</label>
+            <label>{label}</label>
             <button>
                 <TrashIcon />
             </button>

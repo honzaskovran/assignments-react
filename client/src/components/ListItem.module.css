@@ -1,8 +1,5 @@
 .item {
     display: flex;
     align-items: center;
-}
-
-.label {
-    margin-left: 15px;
+    gap: 15px;
 }
