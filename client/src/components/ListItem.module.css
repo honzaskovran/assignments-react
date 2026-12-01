@@ -3,3 +3,10 @@
     align-items: center;
     gap: 15px;
 }
+
+.actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
