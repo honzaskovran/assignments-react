@@ -5,7 +5,8 @@ export type Item = {
     label: string;
     isDone: boolean;
     createdAt: number;
-    finishedAt?: number;
+    /** Set when the item is marked done; `null` once it is marked as todo again. */
+    finishedAt?: number | null;
 };
 
 const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
@@ -34,6 +35,9 @@ export const itemMutationsKey = ["items"] as const;
 /** All item writes share one scope, so they run one after another in the order the user made them. */
 const itemMutationsScope = { id: "items" };
 
+/** Items added optimistically have a temporary negative id until the server assigns the real one. */
+export const isUnsavedItem = (item: Item) => item.id < 0;
+
 // `createdAt` is set by the server.
 export const createItem = (label: string) => request<Item>("/items", withJsonBody("POST", { label, isDone: false }));
 
@@ -59,6 +63,38 @@ export const useCreateItem = () => {
             queryClient.setQueryData<Item[]>(itemsQueryKey, (items) =>
                 items?.filter((item) => item.id !== context?.temporaryId)
             );
+        },
+        onSettled: () => queryClient.invalidateQueries({ queryKey: itemsQueryKey }),
+    });
+};
+
+// Custom server endpoint (S1), sets `isDone` and `finishedAt`.
+export const markItemDone = (id: number) => request<Item>(`/items/${id}/done`, { method: "POST" });
+
+export const markItemTodo = (id: number) =>
+    request<Item>(`/items/${id}`, withJsonBody("PATCH", { isDone: false, finishedAt: null }));
+
+const setItemDone = (items: Item[] | undefined, id: number, isDone: boolean) =>
+    items?.map((item) => (item.id === id ? { ...item, isDone } : item));
+
+/**
+ * Toggles an item optimistically: the list updates right away, and on failure only that item is rolled
+ * back, so toggles of other items are kept. The list is refetched afterwards to pick up `finishedAt`.
+ */
+export const useToggleItemDone = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationKey: [...itemMutationsKey, "toggleDone"],
+        scope: itemMutationsScope,
+        // The whole item is passed (not just its id), so a failure can name it.
+        mutationFn: ({ item, isDone }: { item: Item; isDone: boolean }) =>
+            isDone ? markItemDone(item.id) : markItemTodo(item.id),
+        onMutate: async ({ item, isDone }) => {
+            await queryClient.cancelQueries({ queryKey: itemsQueryKey });
+            queryClient.setQueryData<Item[]>(itemsQueryKey, (items) => setItemDone(items, item.id, isDone));
+        },
+        onError: (_error, { item, isDone }) => {
+            queryClient.setQueryData<Item[]>(itemsQueryKey, (items) => setItemDone(items, item.id, !isDone));
         },
         onSettled: () => queryClient.invalidateQueries({ queryKey: itemsQueryKey }),
     });

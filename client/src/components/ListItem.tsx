@@ -1,5 +1,5 @@
 import { Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
-import React from "react";
+import React, { useId } from "react";
 import styles from "./ListItem.module.css";
 
 import { Button } from "./Button";
@@ -16,10 +16,16 @@ export type LiteeItemProp = {
 export const ListItem = (props: LiteeItemProp) => {
     const { label, isDone, onItemLabelEdit, onItemDoneToggle, onItemDelete } = props;
 
+    const checkboxId = useId();
+
     return (
         <div className={styles.item}>
-            <Checkbox checked={isDone} onCheckedChange={onItemDoneToggle} />
-            <label>{label}</label>
+            <Checkbox
+                id={checkboxId}
+                checked={isDone}
+                onCheckedChange={(checked) => onItemDoneToggle(checked === true)}
+            />
+            <label htmlFor={checkboxId}>{label}</label>
             <div className={styles.actions}>
                 <Button aria-label="Delete item">
                     <TrashIcon />

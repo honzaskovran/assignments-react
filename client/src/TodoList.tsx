@@ -2,12 +2,12 @@ import { ReloadIcon } from "@radix-ui/react-icons";
 import { useMutationState } from "@tanstack/react-query";
 import styles from "./TodoList.module.css";
 
-import { itemMutationsKey, useItems } from "./api/items";
+import { isUnsavedItem, itemMutationsKey, useItems, useToggleItemDone, type Item } from "./api/items";
 import { Button } from "./components/Button";
 import { List } from "./components/List";
 import { ListItem } from "./components/ListItem";
 
-// Item actions are wired up in F4 (edit), F5 (done) and F6 (delete).
+// Item actions are wired up in F4 (edit) and F6 (delete).
 const noop = () => {};
 
 /** Error message of the most recent item change, or null if it didn't fail. */
@@ -27,6 +27,8 @@ const useLatestItemChangeError = () => {
     switch (latest.action) {
         case "create":
             return `Couldn't add “${latest.variables as string}”.`;
+        case "toggleDone":
+            return `Couldn't update “${(latest.variables as { item: Item }).item.label}”.`;
         default:
             return "Couldn't save the change.";
     }
@@ -35,6 +37,14 @@ const useLatestItemChangeError = () => {
 export const TodoList = () => {
     const { data: items, isPending, isError, refetch } = useItems();
     const itemChangeError = useLatestItemChangeError();
+    const toggleItemDone = useToggleItemDone();
+
+    const handleDoneToggle = (item: Item, isDone: boolean) => {
+        // An item that is still being added has no server id yet; it can be toggled once it's saved.
+        if (!isUnsavedItem(item)) {
+            toggleItemDone.mutate({ item, isDone });
+        }
+    };
 
     if (isPending) {
         return <p className={styles.status}>Loading…</p>;
@@ -68,7 +78,7 @@ export const TodoList = () => {
                             label={item.label}
                             isDone={item.isDone}
                             onItemLabelEdit={noop}
-                            onItemDoneToggle={noop}
+                            onItemDoneToggle={(isDone) => handleDoneToggle(item, isDone)}
                             onItemDelete={noop}
                         />
                     ))}
