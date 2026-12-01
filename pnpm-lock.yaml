@@ -74,6 +74,9 @@ importers:
       storybook:
         specifier: ^9.0.12
         version: 9.0.14(@testing-library/dom@10.4.0)(prettier@3.6.2)
+      storybook-addon-pseudo-states:
+        specifier: 9.0.14
+        version: 9.0.14(storybook@9.0.14(@testing-library/dom@10.4.0)(prettier@3.6.2))
       typescript:
         specifier: ^5.8.3
         version: 5.8.3
@@ -2073,6 +2076,11 @@ packages:
 
   steno@0.4.4:
     resolution: {integrity: sha512-EEHMVYHNXFHfGtgjNITnka0aHhiAlo93F7z2/Pwd+g0teG9CnM3JIINM7hVVB5/rhw9voufD7Wukwgtw2uqh6w==}
+
+  storybook-addon-pseudo-states@9.0.14:
+    resolution: {integrity: sha512-tldZcjDwKmDKaDGGq+6FrWNaG2ajqTh/DhwYFsUXeYo8IA6alpYjUXL6wCcsE7baiVw29+aiL4KOjQ04XOzGdg==}
+    peerDependencies:
+      storybook: ^9.0.14
 
   storybook@9.0.14:
     resolution: {integrity: sha512-PfVo9kSa4XsDTD2gXFvMRGix032+clBDcUMI4MhUzYxONLiZifnhwch4p/1lG+c3IVN4qkOEgGNc9PEgVMgApw==}
@@ -4290,6 +4298,10 @@ snapshots:
   steno@0.4.4:
     dependencies:
       graceful-fs: 4.2.11
+
+  storybook-addon-pseudo-states@9.0.14(storybook@9.0.14(@testing-library/dom@10.4.0)(prettier@3.6.2)):
+    dependencies:
+      storybook: 9.0.14(@testing-library/dom@10.4.0)(prettier@3.6.2)
 
   storybook@9.0.14(@testing-library/dom@10.4.0)(prettier@3.6.2):
     dependencies:
